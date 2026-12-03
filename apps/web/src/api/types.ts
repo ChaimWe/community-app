@@ -52,6 +52,7 @@ export interface SeatingTable {
   name: string;
   capacity: number;
   memberIds: string[];
+  guestIds?: string[];
   lockedMemberIds?: string[];
 }
 

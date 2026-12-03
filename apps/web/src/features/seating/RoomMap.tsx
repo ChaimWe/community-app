@@ -1,50 +1,79 @@
 import { DownloadOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import { Button, message } from "antd";
 import { useRef } from "react";
+import { SeatingPlan, SeatingTable } from "../../api/types";
+import { asId } from "../../lib/labels";
 import { BIMAH, placeTables, ROOM_SIZE, TableLayoutItem, toFileSlug } from "../../lib/tableLayout";
 
 const EXPORT_SCALE = 2;
+const HEADER_HEIGHT = 46;
+const NAME_LINE_HEIGHT = 13;
+const NAME_MAX_CHARS = 18;
 
 function tableNumber(name: string) {
   return name.match(/\d+/)?.[0] ?? name;
 }
 
-function exportSvgAsPng(svg: SVGSVGElement, fileName: string) {
+function truncate(text: string) {
+  return text.length > NAME_MAX_CHARS ? `${text.slice(0, NAME_MAX_CHARS - 1)}…` : text;
+}
+
+function seatedNames(table: SeatingTable | undefined, people: Map<string, string>) {
+  if (!table) return [];
+  return [...(table.memberIds || []), ...(table.guestIds || [])].map((id) => people.get(asId(id)) || "Unknown");
+}
+
+function exportSvgAsPng(svg: SVGSVGElement, fileName: string, onError: () => void) {
   const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(ROOM_SIZE.width * EXPORT_SCALE));
   clone.setAttribute("height", String(ROOM_SIZE.height * EXPORT_SCALE));
-  const svgBlob = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
-  const svgUrl = URL.createObjectURL(svgBlob);
+  const svgSource = new XMLSerializer().serializeToString(clone);
   const image = new Image();
+  image.onerror = onError;
   image.onload = () => {
     const canvas = document.createElement("canvas");
     canvas.width = ROOM_SIZE.width * EXPORT_SCALE;
     canvas.height = ROOM_SIZE.height * EXPORT_SCALE;
-    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(svgUrl);
-    canvas.toBlob((png) => {
-      if (!png) return;
-      const url = URL.createObjectURL(png);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      URL.revokeObjectURL(url);
-    }, "image/png");
+    const context = canvas.getContext("2d");
+    if (!context) return onError();
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL("image/png");
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
-  image.src = svgUrl;
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgSource)}`;
 }
 
-export function RoomMap({ tables, eventName }: { tables: TableLayoutItem[]; eventName: string }) {
+export function RoomMap({
+  tables,
+  eventName,
+  plan,
+  people,
+}: {
+  tables: TableLayoutItem[];
+  eventName: string;
+  plan?: SeatingPlan;
+  people: Map<string, string>;
+}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const placed = placeTables(tables);
+  const seatingByName = new Map((plan?.tables || []).map((table) => [table.name, table]));
 
   return (
     <div className="room-map">
       <Button
         size="small"
         icon={<DownloadOutlined />}
-        onClick={() => svgRef.current && exportSvgAsPng(svgRef.current, `${toFileSlug(eventName)}-room-map.png`)}
+        onClick={() =>
+          svgRef.current &&
+          exportSvgAsPng(svgRef.current, `${toFileSlug(eventName)}-room-map.png`, () =>
+            message.error("Could not create the PNG. Try again or use a different browser."),
+          )
+        }
       >
         Download map (PNG)
       </Button>
@@ -78,32 +107,47 @@ export function RoomMap({ tables, eventName }: { tables: TableLayoutItem[]; even
         >
           בימה
         </text>
-        {placed.map((table) => (
-          <g key={table.name}>
-            <rect
-              x={table.x}
-              y={table.y}
-              width={table.width}
-              height={table.height}
-              fill="#fdfbf7"
-              stroke="#0f6e64"
-              strokeWidth={3}
-            />
-            <text x={table.x + 12} y={table.y + 34} fontSize={28} fontFamily="Arial, sans-serif" fontWeight="bold" fill="#0f6e64">
-              #{tableNumber(table.name)}
-            </text>
-            <text
-              x={table.x + table.width / 2}
-              y={table.y + table.height / 2 + 12}
-              textAnchor="middle"
-              fontSize={24}
-              fontFamily="Arial, sans-serif"
-              fill="#3b342c"
-            >
-              {table.capacity} seats
-            </text>
-          </g>
-        ))}
+        {placed.map((table) => {
+          const names = seatedNames(seatingByName.get(table.name), people);
+          return (
+            <g key={table.name}>
+              <rect
+                x={table.x}
+                y={table.y}
+                width={table.width}
+                height={table.height}
+                fill="#fdfbf7"
+                stroke="#0f6e64"
+                strokeWidth={3}
+              />
+              <text x={table.x + 12} y={table.y + 30} fontSize={24} fontFamily="Arial, sans-serif" fontWeight="bold" fill="#0f6e64">
+                #{tableNumber(table.name)}
+              </text>
+              <text
+                x={table.x + table.width - 12}
+                y={table.y + 30}
+                textAnchor="end"
+                fontSize={20}
+                fontFamily="Arial, sans-serif"
+                fill="#3b342c"
+              >
+                {table.capacity} seats
+              </text>
+              {names.map((name, index) => (
+                <text
+                  key={`${name}-${index}`}
+                  x={table.x + 12 + (index % 2) * (table.width / 2)}
+                  y={table.y + HEADER_HEIGHT + Math.floor(index / 2) * NAME_LINE_HEIGHT}
+                  fontSize={11}
+                  fontFamily="Arial, sans-serif"
+                  fill="#3b342c"
+                >
+                  {truncate(name)}
+                </text>
+              ))}
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

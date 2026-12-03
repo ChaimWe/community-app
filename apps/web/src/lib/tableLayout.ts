@@ -14,9 +14,11 @@ export interface RoomBox {
   height: number;
 }
 
-export const ROOM_SIZE = { width: 768, height: 1365 };
+export const ROOM_SIZE = { width: 768, height: 1460 };
 
 export const BIMAH: RoomBox = { x: 632, y: 570, width: 120, height: 230 };
+
+export const TABLE_CELL = { width: 230, height: 180, gap: 20, margin: 20, columns: 3 };
 
 const POSITION_KEYS = ["x", "y", "width", "height"] as const;
 
@@ -48,14 +50,13 @@ export function parseTableLayout(text: string): TableLayoutItem[] {
 }
 
 export function placeTables(tables: TableLayoutItem[]): Array<TableLayoutItem & RoomBox> {
-  const columns = 4;
-  const cell = { width: 150, height: 110 };
+  const { width, height, gap, margin, columns } = TABLE_CELL;
   return tables.map((table, index) => ({
     ...table,
-    x: table.x ?? 40 + (index % columns) * (cell.width + 20),
-    y: table.y ?? 40 + Math.floor(index / columns) * (cell.height + 20),
-    width: table.width ?? cell.width,
-    height: table.height ?? cell.height,
+    x: table.x ?? margin + (index % columns) * (width + gap),
+    y: table.y ?? margin + Math.floor(index / columns) * (height + gap),
+    width: table.width ?? width,
+    height: table.height ?? height,
   }));
 }
 

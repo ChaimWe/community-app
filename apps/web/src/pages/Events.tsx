@@ -1,7 +1,7 @@
 import { DownloadOutlined, MinusCircleOutlined, PlusOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Switch, Upload, message } from "antd";
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   useArchiveEvent,
   useCreateEvent,
@@ -12,6 +12,7 @@ import {
   useRestoreEvent,
   useUpdateEvent,
 } from "../api/hooks";
+import { useGuests } from "../api/guestHooks";
 import { useSession } from "../api/session";
 import { CommunityEvent, Member } from "../api/types";
 import { PageHeader } from "../components/PageHeader";
@@ -20,7 +21,7 @@ import { RoomMap } from "../features/seating/RoomMap";
 import { SearchableMemberPicker } from "../features/members/SearchableMemberPicker";
 import { SearchableGuestPicker } from "../features/members/SearchableGuestPicker";
 import { GuestList } from "../features/members/GuestList";
-import { EVENT_TYPE_LABELS, memberName } from "../lib/labels";
+import { asId, EVENT_TYPE_LABELS, memberName } from "../lib/labels";
 import { downloadTableLayout, parseTableLayout } from "../lib/tableLayout";
 
 const eventTypes = Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
@@ -121,6 +122,13 @@ export function Events() {
   const activeEvents = (events.data || []).filter((event) => !event.archived);
   const archivedEvents = isAdmin ? (events.data || []).filter((event) => event.archived) : [];
   const members = useMembers();
+  const guests = useGuests();
+  const people = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const member of members.data || []) map.set(asId(member._id), memberName(member));
+    for (const guest of guests.data || []) map.set(asId(guest._id), `${guest.firstName} ${guest.surname}`);
+    return map;
+  }, [members.data, guests.data]);
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
   const generateSeating = useGenerateSeating();
@@ -220,7 +228,7 @@ export function Events() {
                     Download tables
                   </Button>
                 </div>
-                <RoomMap tables={eventTableLayout(event)} eventName={event.name} />
+                <RoomMap tables={eventTableLayout(event)} eventName={event.name} plan={plan} people={people} />
                 {plan ? (
                   <div className="plan">
                     <div className="plan-head">
