@@ -1,5 +1,5 @@
-import { MinusCircleOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Switch, message } from "antd";
+import { DownloadOutlined, MinusCircleOutlined, PlusOutlined, UploadOutlined } from "@ant-design/icons";
+import { Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Switch, Upload, message } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import {
@@ -16,12 +16,43 @@ import { useSession } from "../api/session";
 import { CommunityEvent, Member } from "../api/types";
 import { PageHeader } from "../components/PageHeader";
 import { SeatingMap } from "../features/seating/SeatingMap";
+import { RoomMap } from "../features/seating/RoomMap";
 import { SearchableMemberPicker } from "../features/members/SearchableMemberPicker";
 import { SearchableGuestPicker } from "../features/members/SearchableGuestPicker";
 import { GuestList } from "../features/members/GuestList";
 import { EVENT_TYPE_LABELS, memberName } from "../lib/labels";
+import { downloadTableLayout, parseTableLayout } from "../lib/tableLayout";
 
 const eventTypes = Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
+
+function eventTableLayout(event: CommunityEvent) {
+  return event.tableConfigurations?.length
+    ? event.tableConfigurations
+    : Array.from({ length: event.tableCount || 1 }, (_, index) => ({
+        name: `Table ${index + 1}`,
+        capacity: event.tableCapacity || 10,
+      }));
+}
+
+function TableLayoutImport({ onImport }: { onImport: (tables: { name: string; capacity: number }[]) => void }) {
+  return (
+    <Upload
+      accept=".json,application/json"
+      showUploadList={false}
+      beforeUpload={async (file) => {
+        try {
+          onImport(parseTableLayout(await file.text()));
+          message.success(`Imported ${file.name}`);
+        } catch (error) {
+          message.error(error instanceof Error ? error.message : "Could not read the table file");
+        }
+        return false;
+      }}
+    >
+      <Button icon={<UploadOutlined />}>Import tables (JSON)</Button>
+    </Upload>
+  );
+}
 
 function AttendanceMemberList({
   event,
@@ -97,6 +128,8 @@ export function Events() {
   const restoreEvent = useRestoreEvent();
   const deleteEvent = useDeleteEvent();
   const [open, setOpen] = useState(false);
+  const [createForm] = Form.useForm();
+  const [editForm] = Form.useForm();
 
   return (
     <section className="page">
@@ -179,7 +212,15 @@ export function Events() {
                       : `${event.tableCount} tables · ${event.tableCapacity} seats per table`}
                   </span>
                   <span>{event.attendeeIds?.length || 0} guests</span>
+                  <Button
+                    size="small"
+                    icon={<DownloadOutlined />}
+                    onClick={() => downloadTableLayout(event.name, eventTableLayout(event))}
+                  >
+                    Download tables
+                  </Button>
                 </div>
+                <RoomMap tables={eventTableLayout(event)} eventName={event.name} />
                 {plan ? (
                   <div className="plan">
                     <div className="plan-head">
@@ -255,6 +296,7 @@ export function Events() {
         width={560}
       >
         <Form
+          form={createForm}
           layout="vertical"
           requiredMark={false}
           initialValues={{
@@ -299,6 +341,9 @@ export function Events() {
             <Input.TextArea rows={3} placeholder="Optional note" />
           </Form.Item>
           <Form.Item label="Tables">
+            <div className="table-layout-tools">
+              <TableLayoutImport onImport={(tables) => createForm.setFieldValue("tableConfigurations", tables)} />
+            </div>
             <Form.List name="tableConfigurations" initialValue={[{ name: "Table 1", capacity: 10 }]}>
               {(fields, actions) => (
                 <div className="table-config-list">
@@ -364,6 +409,7 @@ export function Events() {
       >
         {editEvent ? (
           <Form
+            form={editForm}
             layout="vertical"
             requiredMark={false}
             initialValues={{
@@ -407,6 +453,9 @@ export function Events() {
               <Input.TextArea rows={3} />
             </Form.Item>
             <Form.Item label="Tables">
+              <div className="table-layout-tools">
+                <TableLayoutImport onImport={(tables) => editForm.setFieldValue("tableConfigurations", tables)} />
+              </div>
               <Form.List name="tableConfigurations">
                 {(fields, actions) => (
                   <div className="table-config-list">

@@ -5083,5 +5083,126 @@
     "family": "",
     "comments2": "",
     "email": ""
+  },
+  {
+    "firstName": "Ігор",
+    "surname": "Лужанський",
+    "gender": "MALE",
+    "age": 40,
+    "minyanAttendance": "POTENTIAL",
+    "jewishStatus": "HALACHICALLY_JEWISH"
+  },
+  {
+    "firstName": "Ісраєль",
+    "surname": "Шапіро",
+    "gender": "MALE",
+    "age": 70,
+    "minyanAttendance": "POTENTIAL",
+    "jewishStatus": "HALACHICALLY_JEWISH",
+    "comments": "Gender assumed from name - please verify"
+  },
+  {
+    "firstName": "Ріна",
+    "surname": "Рудчак",
+    "gender": "FEMALE",
+    "age": 15,
+    "jewishStatus": "HALACHICALLY_JEWISH"
+  },
+  {
+    "firstName": "Діна",
+    "surname": "Євшина",
+    "gender": "FEMALE",
+    "age": 70,
+    "jewishStatus": "HALACHICALLY_JEWISH"
+  },
+  {
+    "firstName": "Олександр",
+    "surname": "Агакулов",
+    "gender": "MALE",
+    "comments": "Source note unclear: 'Minyinair' - please verify"
+  },
+  {
+    "firstName": "Міріям",
+    "surname": "Штаркер",
+    "gender": "FEMALE",
+    "age": 41
+  },
+  {
+    "firstName": "Белла",
+    "surname": "Зисканд",
+    "gender": "FEMALE",
+    "age": 40
+  },
+  {
+    "firstName": "Алла",
+    "surname": "Столбунська",
+    "gender": "FEMALE",
+    "age": 75
+  },
+  {
+    "firstName": "Ольга",
+    "surname": "Лідовська",
+    "gender": "FEMALE",
+    "age": 50
+  },
+  {
+    "firstName": "Тетяна",
+    "surname": "Садовенко",
+    "gender": "FEMALE",
+    "comments": "Wife of Юрій Садовенко. Not sure if Jewish - please verify"
+  },
+  {
+    "firstName": "Юрій",
+    "surname": "Садовенко",
+    "gender": "MALE",
+    "minyanAttendance": "POTENTIAL"
+  },
+  {
+    "firstName": "Дмитро",
+    "surname": "Забаштанський",
+    "gender": "MALE",
+    "age": 45,
+    "minyanAttendance": "SOMETIMES"
+  },
+  {
+    "firstName": "Люда",
+    "surname": "Малютіна",
+    "gender": "FEMALE",
+    "programs": ["Elderly women 65+"],
+    "comments": "Age 70s-80s"
+  },
+  {
+    "firstName": "Таня",
+    "surname": "Скариш",
+    "gender": "FEMALE",
+    "programs": ["Elderly women 65+"],
+    "comments": "Age 70s-80s"
+  },
+  {
+    "firstName": "Алла",
+    "surname": "Толопко",
+    "gender": "FEMALE",
+    "programs": ["Elderly women 65+"],
+    "comments": "Age 70s-80s"
+  },
+  {
+    "firstName": "Світлана",
+    "surname": "Світлиця",
+    "gender": "FEMALE",
+    "age": 60
+  },
+  {
+    "firstName": "Анжеліка",
+    "surname": "Бойчук",
+    "gender": "FEMALE",
+    "programs": ["Middle women's club 40-65"],
+    "comments": "Age 50s"
+  },
+  {
+    "firstName": "Аліна",
+    "surname": "Васильків",
+    "gender": "FEMALE",
+    "programs": ["Middle women's club 40-65"],
+    "comments": "Age 50s. Need to find out if Jewish"
   }
 ]

@@ -73,7 +73,7 @@ export interface CommunityEvent {
   attendeeIds?: string[];
   tableCount: number;
   tableCapacity: number;
-  tableConfigurations?: Array<{ name: string; capacity: number }>;
+  tableConfigurations?: Array<{ name: string; capacity: number; x?: number; y?: number; width?: number; height?: number }>;
   seatingPlans?: SeatingPlan[];
   archived?: boolean;
   archivedAt?: string;

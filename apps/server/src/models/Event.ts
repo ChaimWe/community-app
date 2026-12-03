@@ -35,7 +35,16 @@ const schema = new Schema(
     tableCount: { type: Number, default: 0 },
     tableCapacity: { type: Number, default: 10 },
     tableConfigurations: {
-      type: [{ name: { type: String, required: true }, capacity: { type: Number, required: true, min: 1 } }],
+      type: [
+        {
+          name: { type: String, required: true },
+          capacity: { type: Number, required: true, min: 1 },
+          x: { type: Number },
+          y: { type: Number },
+          width: { type: Number },
+          height: { type: Number },
+        },
+      ],
       default: [],
     },
     seatingPlans: { type: [seatingSchema], default: [] },
